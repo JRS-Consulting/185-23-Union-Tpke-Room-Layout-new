@@ -11,7 +11,7 @@
   .card{background:#fff;border-top:4px solid #1f80a6;border-radius:12px;box-shadow:0 6px 30px rgba(0,0,0,.08);padding:34px 36px;width:min(360px,90vw);text-align:center}
   .brand{font-weight:700;letter-spacing:.5px;color:#1f80a6;font-size:22px}
   .brand span{display:block;font-weight:500;color:#0f4157;font-size:13px;letter-spacing:2px;margin-top:2px}
-  h1{font-size:16px;font-weight:600;margin:22px 0 4px;color:#0f4157}
+  h1{font-size:16px;font-weight:600;margin:0 0 18px;color:#0f4157}
   p{margin:0 0 18px;font-size:13px;color:#5d6b76}
   input{width:100%;box-sizing:border-box;font-size:28px;letter-spacing:12px;text-align:center;padding:10px;border:1px solid #c9d3da;border-radius:8px;outline:none}
   input:focus{border-color:#1f80a6;box-shadow:0 0 0 3px #1f80a622}
@@ -23,10 +23,8 @@
 </head>
 <body>
 <form class="card" id="f" autocomplete="off">
-  <div class="brand">NYC<span>ENGINEERING</span></div>
   <h1>185-23 Union Tpke. Room layout</h1>
-  <p>Enter the PIN you were given to view this 3D model.</p>
-  <input id="pin" type="password" inputmode="numeric" maxlength="20" autofocus aria-label="PIN">
+  <input id="pin" type="password" placeholder="PIN" inputmode="numeric" maxlength="20" autofocus aria-label="PIN">
   <button id="go" type="submit">View model</button>
   <div id="msg"></div>
   <div class="foot">(718) 215-5911 · jrsnyc.com</div>
