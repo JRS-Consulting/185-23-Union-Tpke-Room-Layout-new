@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>185-23 Union Tpke. Room layout | NYC Engineering</title>
+<style>
+  html,body{margin:0;height:100%;font-family:"Segoe UI",Helvetica,Arial,sans-serif;background:#f4f6f8;color:#1d2b36}
+  body{display:flex;align-items:center;justify-content:center}
+  .card{background:#fff;border-top:4px solid #1f80a6;border-radius:12px;box-shadow:0 6px 30px rgba(0,0,0,.08);padding:34px 36px;width:min(360px,90vw);text-align:center}
+  .brand{font-weight:700;letter-spacing:.5px;color:#1f80a6;font-size:22px}
+  .brand span{display:block;font-weight:500;color:#0f4157;font-size:13px;letter-spacing:2px;margin-top:2px}
+  h1{font-size:16px;font-weight:600;margin:22px 0 4px;color:#0f4157}
+  p{margin:0 0 18px;font-size:13px;color:#5d6b76}
+  input{width:100%;box-sizing:border-box;font-size:28px;letter-spacing:12px;text-align:center;padding:10px;border:1px solid #c9d3da;border-radius:8px;outline:none}
+  input:focus{border-color:#1f80a6;box-shadow:0 0 0 3px #1f80a622}
+  button{margin-top:14px;width:100%;padding:12px;font-size:16px;font-weight:600;color:#fff;background:#1f80a6;border:0;border-radius:8px;cursor:pointer}
+  button:disabled{opacity:.6;cursor:wait}
+  #msg{min-height:18px;margin-top:12px;font-size:13px;color:#c62828}
+  .foot{margin-top:22px;font-size:11px;color:#8a96a0}
+</style>
+</head>
+<body>
+<form class="card" id="f" autocomplete="off">
+  <div class="brand">NYC<span>ENGINEERING</span></div>
+  <h1>185-23 Union Tpke. Room layout</h1>
+  <p>Enter the PIN you were given to view this 3D model.</p>
+  <input id="pin" type="password" inputmode="numeric" maxlength="20" autofocus aria-label="PIN">
+  <button id="go" type="submit">View model</button>
+  <div id="msg"></div>
+  <div class="foot">(718) 215-5911 · jrsnyc.com</div>
+</form>
+<script>
+const SALT=Uint8Array.from(atob("u9rpiQFJ1MvwU7sYhZ3L2w=="),c=>c.charCodeAt(0)), ITER=600000;
+const $=id=>document.getElementById(id);
+async function getKey(pin){
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt:SALT,iterations:ITER,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+}
+const dec=(key,buf)=>crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(0,12)},key,buf.slice(12));
+const get=u=>fetch(u).then(r=>{if(!r.ok)throw new Error("missing "+u);return r.arrayBuffer();});
+async function unlock(pin,silent){
+  $("go").disabled=true;$("msg").style.color="#5d6b76";$("msg").textContent="Unlocking…";
+  try{
+    const key=await getKey(pin);
+    let page;
+    try{page=new TextDecoder().decode(await dec(key,await get("page.enc")));}
+    catch(e){if(e.name==="OperationError")throw new Error("PIN");throw e;}
+    $("msg").textContent="Loading 3D model…";
+    const [a,b]=await Promise.all([get("model.part1"),get("model.part2")]);
+    const all=new Uint8Array(a.byteLength+b.byteLength);all.set(new Uint8Array(a),0);all.set(new Uint8Array(b),a.byteLength);
+    const glb=await dec(key,all.buffer);
+    const url=URL.createObjectURL(new Blob([glb],{type:"model/gltf-binary"}));
+    try{sessionStorage.setItem("pin:"+location.pathname,pin);}catch(e){}
+    document.open();document.write(page.replace("__MODEL_URL__",url));document.close();
+  }catch(e){
+    try{sessionStorage.removeItem("pin:"+location.pathname);}catch(_){}
+    $("go").disabled=false;$("msg").style.color="#c62828";
+    $("msg").textContent=e.message==="PIN"?(silent?"":"Wrong PIN, please try again."):"Couldn't load the model. Please check your connection and try again.";
+    $("pin").value="";$("pin").focus();
+  }
+}
+$("f").addEventListener("submit",e=>{e.preventDefault();const p=$("pin").value.trim();if(p)unlock(p);});
+try{const saved=sessionStorage.getItem("pin:"+location.pathname);if(saved)unlock(saved,true);}catch(e){}
+</script>
+</body>
+</html>
