@@ -30,7 +30,7 @@
   <div class="foot">(718) 215-5911 · jrsnyc.com</div>
 </form>
 <script>
-const SALT=Uint8Array.from(atob("2wmY/mebTu2J1x8yx7D6oA=="),c=>c.charCodeAt(0)), ITER=600000;
+const SALT=Uint8Array.from(atob("ekderAuPKNssAPWd6oh+qQ=="),c=>c.charCodeAt(0)), ITER=600000;
 const $=id=>document.getElementById(id);
 async function getKey(pin){
   const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveKey"]);
